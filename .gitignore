@@ -1,0 +1,14 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Node / Temp
+node_modules/
+
+# Video render intermediate build artifacts (keep final brag.mp4, brag.jpg, scripts & plan)
+brag-output/work/frames/
+brag-output/work/stills/
+brag-output/work/edge-profile/
+brag-output/work/audio.wav
+brag-output/work/check_mp4_mid.png

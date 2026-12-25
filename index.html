@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7DFC2" />
+  <meta name="description" content="HELIO SLING — A sunlit slow-mo slingshot ricochet arena game. Bounce off Crystal Prisms, unleash light-beam combos, and draft relics." />
+  <title>HELIO SLING</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23FFF8D6'/%3E%3Cstop offset='55%25' stop-color='%23F7B733'/%3E%3Cstop offset='100%25' stop-color='%23D95E3B'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%232A2738'/%3E%3Ccircle cx='32' cy='32' r='19' fill='url(%23g)'/%3E%3Cpolygon points='32,6 37,16 32,20 27,16' fill='%234FD1C5'/%3E%3C/svg%3E" />
+  <!-- CrazyGames HTML5 SDK v3 (must load in head before game scripts) -->
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="game-canvas" aria-label="Helio Sling game canvas"></canvas>
+
+    <!-- In-Game Minimal HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-left">
+        <div class="pill hearts-pill" id="hud-hearts" title="Health"></div>
+        <div class="pill shard-pill" title="Sun Shards">
+          <svg viewBox="0 0 24 24" class="icon-sm"><polygon points="12,2 20,12 12,22 4,12" fill="#F6B93B" stroke="#C97F16" stroke-width="1.5"/><polygon points="12,5 16,12 12,15 8,12" fill="#FFF3C4"/></svg>
+          <span id="hud-shards">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="pill wave-pill">
+          <span class="label-tiny">WAVE</span>
+          <span id="hud-wave">1</span>
+        </div>
+        <div class="score-wrap">
+          <div id="hud-score" class="score-value">0</div>
+          <div id="hud-combo" class="combo-badge hidden">×1</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">
+          <svg viewBox="0 0 24 24" class="icon-md icon-sound-on"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" class="icon-md icon-sound-off hidden"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" class="icon-md"><rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Boss Health Bar -->
+    <div id="boss-bar" class="boss-bar hidden" aria-hidden="true">
+      <div class="boss-bar-label">OBSIDIAN COLOSSUS</div>
+      <div class="boss-bar-track">
+        <div id="boss-bar-fill" class="boss-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Title Overlay (transparent over live animated arena) -->
+    <div id="screen-title" class="overlay overlay-title">
+      <div class="title-top-actions">
+        <button id="btn-title-mute" class="icon-btn icon-btn-soft" type="button" aria-label="Toggle sound" title="Sound (M)">
+          <svg viewBox="0 0 24 24" class="icon-md icon-sound-on"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" class="icon-md icon-sound-off hidden"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="title-stack">
+        <div class="title-eyebrow">PRISM RICOCHET ARENA</div>
+        <h1 class="title-logo">
+          <span class="title-helio">HELIO</span>
+          <span class="title-sling">SLING</span>
+        </h1>
+        <p class="title-hint">Drag anywhere &amp; release to launch</p>
+
+        <button id="btn-play" class="btn btn-primary btn-play" type="button">
+          <svg viewBox="0 0 24 24" class="icon-md"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg>
+          PLAY
+        </button>
+
+        <div class="title-secondary-row">
+          <button id="btn-open-skins" class="btn btn-soft" type="button">
+            <svg viewBox="0 0 24 24" class="icon-sm"><circle cx="12" cy="12" r="8" fill="#F2B632" stroke="#9B6712" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="2.5" fill="#FFF7D6"/></svg>
+            SKINS
+            <span id="title-shard-count" class="chip-count">0</span>
+          </button>
+          <div class="best-badge" id="title-best-badge">
+            <span class="label-tiny">BEST</span>
+            <strong id="title-best-score">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Relic Draft Overlay -->
+    <div id="screen-draft" class="overlay overlay-modal hidden">
+      <div class="modal-card draft-card">
+        <div class="modal-eyebrow" id="draft-wave-label">WAVE 1 CLEARED</div>
+        <h2 class="modal-title">Choose a Relic</h2>
+        <div id="relic-grid" class="relic-grid"></div>
+        <div class="draft-actions">
+          <button id="btn-reroll-ad" class="btn btn-soft btn-sm" type="button">
+            <svg viewBox="0 0 24 24" class="icon-sm"><path d="M4 12a8 8 0 1 1 2.3 5.7M4 12V7m0 5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Reroll (Ad)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="screen-pause" class="overlay overlay-modal hidden">
+      <div class="modal-card pause-card">
+        <div class="modal-eyebrow">SUN DIAL FROZEN</div>
+        <h2 class="modal-title">Paused</h2>
+        <div id="pause-relics" class="pause-relics"></div>
+        <div class="modal-buttons">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-soft" type="button">Restart</button>
+          <button id="btn-pause-home" class="btn btn-ghost" type="button">Title Screen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="screen-gameover" class="overlay overlay-modal hidden">
+      <div class="modal-card gameover-card">
+        <div class="modal-eyebrow" id="gameover-eyebrow">RUN COMPLETE</div>
+        <h2 class="modal-title">Solar Eclipse</h2>
+
+        <div class="stats-grid">
+          <div class="stat-box stat-main">
+            <div class="label-tiny">SCORE</div>
+            <div class="stat-value" id="go-score">0</div>
+            <div class="new-badge hidden" id="go-new-best">NEW BEST!</div>
+          </div>
+          <div class="stat-box">
+            <div class="label-tiny">BEST</div>
+            <div class="stat-value-sm" id="go-best">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label-tiny">WAVE</div>
+            <div class="stat-value-sm" id="go-wave">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="label-tiny">MAX COMBO</div>
+            <div class="stat-value-sm" id="go-combo">×1</div>
+          </div>
+          <div class="stat-box">
+            <div class="label-tiny">SHARDS</div>
+            <div class="stat-value-sm stat-gold" id="go-shards">+0</div>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-revive-ad" class="btn btn-accent" type="button">
+            <svg viewBox="0 0 24 24" class="icon-sm"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg>
+            Revive with 2 Hearts (Ad)
+          </button>
+          <button id="btn-retry" class="btn btn-primary" type="button">Play Again</button>
+          <div class="modal-row">
+            <button id="btn-go-skins" class="btn btn-soft btn-sm" type="button">Skins</button>
+            <button id="btn-go-home" class="btn btn-ghost btn-sm" type="button">Title</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skins Vault Overlay -->
+    <div id="screen-skins" class="overlay overlay-modal hidden">
+      <div class="modal-card skins-card">
+        <div class="skins-header">
+          <div>
+            <div class="modal-eyebrow">TEMPLE VAULT</div>
+            <h2 class="modal-title">Orb Skins</h2>
+          </div>
+          <div class="pill shard-pill">
+            <svg viewBox="0 0 24 24" class="icon-sm"><polygon points="12,2 20,12 12,22 4,12" fill="#F6B93B" stroke="#C97F16" stroke-width="1.5"/></svg>
+            <span id="skins-total-shards">0</span>
+          </div>
+        </div>
+        <div id="skins-grid" class="skins-grid"></div>
+        <button id="btn-close-skins" class="btn btn-primary btn-sm" type="button">Done</button>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
